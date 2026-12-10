@@ -4,7 +4,7 @@ namespace: podinfo-dev
 resources: [../../base]
 images:
 - name: ghcr.io/stefanprodan/podinfo
-  newTag: 6.16.0 # ← Kargo will rewrite this line on promotion
+  newTag: 7.0.0 # ← Kargo will rewrite this line on promotion
 patches:
 - target: {kind: Ingress, name: podinfo}
   patch: |-
