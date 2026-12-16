@@ -26,3 +26,11 @@ module "bastion" {
     module.app_cluster
   ]
 }
+
+module "cka_lab" {
+  count  = var.cka_lab_enabled ? 1 : 0
+  source = "./modules/aws-cka-lab"
+  depends_on = [
+    module.vpc_frankfurt
+  ]
+}
