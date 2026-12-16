@@ -1,8 +1,9 @@
-# aws-cka-lab
+# cka-lab
 
-A throwaway kubeadm practice cluster for the CKA: 1 control plane + 2 workers (Ubuntu 24.04)
-in the existing `Main` VPC's private subnets. No public IPs and no SSH: shell access is through
-SSM Session Manager, like the bastion.
+A throwaway kubeadm practice cluster for the CKA: 1 control plane + 2 workers (Ubuntu 24.04).
+It is its own Terraform root with its own state and VPC, so creating or destroying it cannot
+affect `infrastructure/`. The nodes have public IPs for outbound traffic only (cheaper than a NAT
+gateway); the security group allows nothing in, and shell access is through SSM Session Manager.
 
 Nodes come up **prepared but not clustered**: swap off, kernel modules and sysctls set, containerd
 (systemd cgroups), `kubeadm`/`kubelet`/`kubectl` held at `kubernetes_minor_version`, and `etcdctl`.
@@ -11,25 +12,26 @@ practise the install from bare Ubuntu instead.
 
 ## Usage
 
-Off by default. From `infrastructure/`:
+From `cka-lab/`:
 
 ```sh
-terraform apply -var cka_lab_enabled=true      # create (about 3 minutes)
-terraform output cka_lab                       # instance ids + connect commands
+terraform init                                 # first time only
+terraform apply                                # create the lab
+terraform output nodes                         # instance ids + connect commands
 aws ssm start-session --target <id> --profile hm-william
 sudo -i
 test -f /var/lib/cka-lab-ready && echo ready   # node prep finished?
 
-terraform apply -var cka_lab_enabled=false     # destroy the lab when you're done
+terraform destroy                              # removes the lab and nothing else
 ```
 
-Cost: roughly $0.09/hour for the default sizes (t3.medium + 2x t3.small in eu-central-1),
-plus the NAT gateway that already exists. Destroy it after every session.
+Cost: roughly $0.12/hour for the default sizes (t3.medium + 2x t3.small in eu-central-1, their
+disks and three public IPv4 addresses). Destroy it after every session.
 
 ## Exercises (mapped to the CKA syllabus)
 
 1. **Build the cluster.** `kubeadm init --pod-network-cidr=192.168.0.0/16` on `cka-cp-1`,
-   install Calico (its default pool doesn't overlap the VPC's 172.16.0.0/22), join both workers.
+   install Calico (its default pool doesn't overlap the VPC's 10.0.0.0/24), join both workers.
 2. **etcd backup and restore.** `etcdctl snapshot save` using the certs in
    `/etc/kubernetes/pki/etcd`, delete a Deployment, restore, and repoint the etcd static pod.
 3. **Upgrade the cluster** one minor version: control plane first, then drain, upgrade and

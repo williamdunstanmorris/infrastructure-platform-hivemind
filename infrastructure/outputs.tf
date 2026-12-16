@@ -11,8 +11,3 @@ output "certificate_arn" {
   description = "Certificate ARN"
   value       = module.dns.certificate_arn
 }
-
-output "cka_lab" {
-  description = "CKA lab nodes (null while cka_lab_enabled = false)"
-  value       = try(module.cka_lab[0].nodes, null)
-}

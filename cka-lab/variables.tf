@@ -4,6 +4,12 @@ variable "name_prefix" {
   default     = "cka"
 }
 
+variable "vpc_cidr" {
+  type        = string
+  description = "CIDR for the lab VPC and its single subnet. Must not overlap the pod CIDR (192.168.0.0/16 in the exercises) or the kubeadm service CIDR (10.96.0.0/12)."
+  default     = "10.0.0.0/24"
+}
+
 variable "kubernetes_minor_version" {
   type        = string
   description = "Kubernetes minor version to preinstall, e.g. \"1.36\". Pick one minor below the current CKA exam version so you can practise kubeadm upgrades."

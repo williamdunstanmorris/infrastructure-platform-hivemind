@@ -4,7 +4,7 @@
 resource "aws_security_group" "lab" {
   name        = "${var.name_prefix}-lab-nodes"
   description = "CKA lab nodes: no inbound from outside the group, SSM only"
-  vpc_id      = data.aws_vpc.main.id
+  vpc_id      = aws_vpc.lab.id
   tags = {
     Name = "${var.name_prefix}-lab-nodes"
   }
@@ -19,7 +19,7 @@ resource "aws_vpc_security_group_ingress_rule" "intra_cluster" {
 
 resource "aws_vpc_security_group_egress_rule" "all" {
   security_group_id = aws_security_group.lab.id
-  description       = "Egress via NAT: apt, pkgs.k8s.io, container registries, SSM"
+  description       = "Egress: apt, pkgs.k8s.io, container registries, SSM"
   cidr_ipv4         = "0.0.0.0/0"
   ip_protocol       = "-1"
 }

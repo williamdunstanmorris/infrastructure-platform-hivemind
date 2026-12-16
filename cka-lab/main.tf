@@ -1,8 +1,8 @@
 locals {
   nodes = merge(
-    { "${var.name_prefix}-cp-1" = { role = "control-plane", type = var.control_plane_instance_type, index = 0 } },
+    { "${var.name_prefix}-cp-1" = { role = "control-plane", type = var.control_plane_instance_type } },
     { for i in range(var.worker_count) :
-      "${var.name_prefix}-worker-${i + 1}" => { role = "worker", type = var.worker_instance_type, index = i + 1 }
+      "${var.name_prefix}-worker-${i + 1}" => { role = "worker", type = var.worker_instance_type }
     }
   )
 }
@@ -12,10 +12,10 @@ resource "aws_instance" "node" {
 
   ami                         = data.aws_ssm_parameter.ubuntu.value
   instance_type               = each.value.type
-  subnet_id                   = data.aws_subnets.private.ids[each.value.index % length(data.aws_subnets.private.ids)]
+  subnet_id                   = aws_subnet.lab.id
   vpc_security_group_ids      = [aws_security_group.lab.id]
   iam_instance_profile        = aws_iam_instance_profile.node.name
-  associate_public_ip_address = false
+  associate_public_ip_address = true
   # Lets pod traffic routed without an overlay pass through the instance.
   source_dest_check = false
 
@@ -40,6 +40,12 @@ resource "aws_instance" "node" {
   lifecycle {
     ignore_changes = [ami]
   }
+
+  # user_data downloads packages on first boot, so the route out must exist before the node does.
+  depends_on = [
+    aws_route_table_association.lab,
+    aws_vpc_security_group_egress_rule.all,
+  ]
 
   tags = {
     Name = each.key
