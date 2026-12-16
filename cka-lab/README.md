@@ -7,8 +7,8 @@ gateway); the security group allows nothing in, and shell access is through SSM 
 
 Nodes come up **prepared but not clustered**: swap off, kernel modules and sysctls set, containerd
 (systemd cgroups), `kubeadm`/`kubelet`/`kubectl` held at `kubernetes_minor_version`, and `etcdctl`.
-Running `kubeadm init` and `join` is the first exercise. Set `preinstall_packages = false` to
-practise the install from bare Ubuntu instead.
+Turning them into a cluster is the first exercise. Set `preinstall_packages = false` to practise
+installing the packages yourself too (swap, kernel modules and sysctls are still done for you).
 
 ## Usage
 
@@ -30,18 +30,17 @@ disks and three public IPv4 addresses). Destroy it after every session.
 
 ## Exercises (mapped to the CKA syllabus)
 
-1. **Build the cluster.** `kubeadm init --pod-network-cidr=192.168.0.0/16` on `cka-cp-1`,
-   install Calico (its default pool doesn't overlap the VPC's 10.0.0.0/24), join both workers.
-2. **etcd backup and restore.** `etcdctl snapshot save` using the certs in
-   `/etc/kubernetes/pki/etcd`, delete a Deployment, restore, and repoint the etcd static pod.
-3. **Upgrade the cluster** one minor version: control plane first, then drain, upgrade and
-   uncordon each worker. You need to change the repo in `/etc/apt/sources.list.d/kubernetes.list`.
-4. **Troubleshoot.** Break things on purpose and fix them: stop the kubelet, corrupt
-   `/etc/kubernetes/manifests/kube-apiserver.yaml`, give a node a wrong containerd config.
-5. **NetworkPolicy.** Default-deny a namespace, then allow only specific traffic (Calico enforces it).
-6. **Storage.** hostPath / local PersistentVolumes, PersistentVolumeClaims, StorageClasses.
-7. **Scheduling.** Taints and tolerations, node affinity, resource requests and limits, static pods.
-8. **RBAC.** Create a user with a certificate signed by the cluster CA, then Roles and RoleBindings.
+No commands here on purpose. Exam-style tasks, with a few hints, are in [EXERCISES.md](EXERCISES.md).
+
+1. **Build the cluster.** Control plane on `cka-cp-1`, Calico as the CNI, both workers joined. The pod
+   network must not overlap the VPC's `10.0.0.0/24`.
+2. **etcd backup and restore.** Back up etcd, delete a Deployment, then get it back from the backup.
+3. **Upgrade the cluster** by one minor version, one node at a time.
+4. **Troubleshoot.** Break a node, a control plane component and an application, then repair each one.
+5. **NetworkPolicy.** Isolate a namespace, then allow only specific traffic.
+6. **Storage.** Static and dynamic provisioning, access modes and reclaim policies.
+7. **Scheduling.** Control which nodes Pods can and cannot run on.
+8. **RBAC.** Give a new user their own credentials and only the access they need.
 
 Exam versions move: set `kubernetes_minor_version` to one minor below the current CKA version
 so exercise 3 upgrades you onto the exam version.
